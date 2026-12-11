@@ -1,0 +1,79 @@
+{
+  "Addresses": {
+    "Swarm": [
+      "/dns4/ws-star.discovery.libp2p.io/tcp/443/wss/p2p-websocket-star"
+    ],
+    "API": "/ip4/127.0.0.1/tcp/5002",
+    "Gateway": "/ip4/127.0.0.1/tcp/9090"
+  },
+  "Discovery": {
+    "MDNS": {
+      "Enabled": true,
+      "Interval": 10
+    },
+    "webRTCStar": {
+      "Enabled": true
+    }
+  },
+  "Bootstrap": [
+    "/ip4/104.236.176.52/tcp/4001/ipfs/QmSoLnSGccFuZQJzRadHn95W2CrSFmZuTdDWP8HXaHca9z",
+    "/ip4/104.131.131.82/tcp/4001/ipfs/QmaCpDMGvV2BGHeYERUEnRQAwe3N8SzbUtfsmvsqQLuvuJ",
+    "/ip4/104.236.179.241/tcp/4001/ipfs/QmSoLPppuBtQSGwKDZT2M73ULpjvfd3aZ6ha4oFGL1KrGM",
+    "/ip4/162.243.248.213/tcp/4001/ipfs/QmSoLueR4xBeUbY9WZ9xGUUxunbKWcrNFTDAadQJmocnWm",
+    "/ip4/128.199.219.111/tcp/4001/ipfs/QmSoLSafTMBsPKadTEgaXctDQVcqN88CNLHXMkTNwMKPnu",
+    "/ip4/104.236.76.40/tcp/4001/ipfs/QmSoLV4Bbm51jM9C4gDYZQ9Cy3U6aXMJDAbzgu2fzaDs64",
+    "/ip4/178.62.158.247/tcp/4001/ipfs/QmSoLer265NRgSp2LA3dPaeykiS1J6DifTC88f5uVQKNAd",
+    "/ip4/178.62.61.185/tcp/4001/ipfs/QmSoLMeWqB7YGVLJN3pNLQpmmEk35v6wYtsMGLzSr5QBU3",
+    "/ip4/104.236.151.122/tcp/4001/ipfs/QmSoLju6m7xTh3DuokvT3886QRYqxAzb1kShaanJgW36yx",
+    "/ip6/2604:a880:1:20::1f9:9001/tcp/4001/ipfs/QmSoLnSGccFuZQJzRadHn95W2CrSFmZuTdDWP8HXaHca9z",
+    "/ip6/2604:a880:1:20::203:d001/tcp/4001/ipfs/QmSoLPppuBtQSGwKDZT2M73ULpjvfd3aZ6ha4oFGL1KrGM",
+    "/ip6/2604:a880:0:1010::23:d001/tcp/4001/ipfs/QmSoLueR4xBeUbY9WZ9xGUUxunbKWcrNFTDAadQJmocnWm",
+    "/ip6/2400:6180:0:d0::151:6001/tcp/4001/ipfs/QmSoLSafTMBsPKadTEgaXctDQVcqN88CNLHXMkTNwMKPnu",
+    "/ip6/2604:a880:800:10::4a:5001/tcp/4001/ipfs/QmSoLV4Bbm51jM9C4gDYZQ9Cy3U6aXMJDAbzgu2fzaDs64",
+    "/ip6/2a03:b0c0:0:1010::23:1001/tcp/4001/ipfs/QmSoLer265NRgSp2LA3dPaeykiS1J6DifTC88f5uVQKNAd",
+    "/ip6/2a03:b0c0:1:d0::e7:1/tcp/4001/ipfs/QmSoLMeWqB7YGVLJN3pNLQpmmEk35v6wYtsMGLzSr5QBU3",
+    "/ip6/2604:a880:1:20::1d9:6001/tcp/4001/ipfs/QmSoLju6m7xTh3DuokvT3886QRYqxAzb1kShaanJgW36yx",
+    "/dns4/node0.preload.ipfs.io/tcp/443/wss/ipfs/QmZMxNdpMkewiVZLMRxaNxUeZpDUb34pWjZ1kZvsd16Zic",
+    "/dns4/node1.preload.ipfs.io/tcp/443/wss/ipfs/Qmbut9Ywz9YEDrz8ySBSgWyJk41Uvm2QJPhwDJzJyGFsD6"
+  ],
+  "Identity": {
+    "PeerID": "Qmc18oBwxFNR1vVAghNdgC4iuaGK4UMAgWgfaMbsoS2jWs",
+    "PrivKey": "CAASpwkwggSjAgEAAoIBAQCOaiSVyCOgotc4Dcmm8YTRtoKSQ9w3DKWqwMaqCoeJYAF5EIOb2+IrWuh5Salne+ORSO4GCxaPF2PQPcQPwSYWfCo2yEv2HwJh+vlR9ftHaHCtEOqOWYDa5/lyW5dW+TlzNeS0IexjuTzWsCZ6iq6/S9UDQD8xoogM7Z6aA1GBLkYJitfwbyrQlt49UdYhNXzGd3rBBkX1gkp3KI18Spwc4ujZfbtdD/bQnZMR1jXtlhZmu+3IyAB0mbVbPIrmTu4IsqA2EAvdZ/+VM2MOekWPUmTkyoHHETEgVcSEhhCxPsEQUqYU/dxdvDwubi9yvdou8F/TshoPhmmzJSbhmJm1AgMBAAECggEAVrMz1qPjXLYGRC/Qpfu/GlT8JMN/W1wtt0hpKbgDT5TNEMEG/mncxPwxLzWzFjcMEbTOg4tYjoB02Z/grp6t615n7LX/2LSEJNY/1q/j7FMe1Z3IziSbF6nF6OLtvZs4aHVU6H0GhqeM7D6NDmlDfV5TLgl872C9ZvF6btS6V+O/S6zxxSG2z93OjrSgnvves81Z8f8DcMbKRvhcEKBTgLyTjB6LCmPLAPJah4fO4vTEz0HfUh55XHkZkgiXb5oQvTKKRaEL9BxDRD52qO1HyxWHeAYv3Hmf9d+gEmtxSYvhahrijzz4VSu0U695e7R0IrfxTJTEiExWU/kxHUfjwQKBgQDwJXLyaoF8HgtyIu1Lq/3DR1FLfFnaORfrTU0rAcib1wPzBfSWMczKnhXbNeZwsGOm3HruvlLElT/U+sbKhn0B3lmcBv8xjG5D5KD1nzUDLHasZk8h5E6OBKINeUEQ+U35X1gWu2DNmEiSv6fk8gJYTpy5pE8XRN1rMwzttqhdjQKBgQCX0P8onLW4Ida/ZaLfq27KtRxEPbmQrskid1zPE1fRru6Ta6d8tTV1VtNBRc3tiq7m28nkXJa0d+QFPOmLZkp4j2WvhnlQWCKBuJgbSJFDTsrRAedwjR41atTMUgT6c2S6+WRSsGDp2cQJUp7wOtvSNuVTfNg7DmlNIyZ5Nns+yQKBgB/KlWEKQIIR6Cn//bIa3slPU6/OkoaVMFlyLlkXL1uSJ2+wxiRsC1R3gSU4CX25nDem0I9ymrpzl7O2T0LYcwwgR3SkaHxCvwY16ikaHoaBCGTiVm+CLfQXIOzvtHFuz6fHu32m6LXPByyGOs/QSgcuwQjCe8X00+sxIvEFUVyxAoGAHMqxKXWW7QXV4VSYMA0mJOF2K+b841iSoqu6eTc053pimqjHCdqf+dHunKltZYhwpS23u0xn9G/sWaX0sNBEfVrMsR4ysa8VVD668imwCvDNfBf9WZYZzY2mL926PflWeDNF+Hyk1JTNHeuCYxL2j4aDtXKu23xfMhbhfAl+FCkCgYEAmY6XieQl5Ne0Jqn19R+UdcBqeqTkfBnnsvYb/Sib5zlwzrL2Ub5/cSRLGJGouYceGUZ+CYb1eMoFZzlSzkVnn1rv9ql3bbEiGLZA9maAWu/8WnAchLxvA9qC6kWKXHaZ61MeYJ65G1oQIO1cAiIoGU8gzH5aESgsBoGYq7dBWf4="
+  },
+  "datastore": {
+    "Spec": {
+      "type": "mount",
+      "mounts": [
+        {
+          "mountpoint": "/blocks",
+          "type": "measure",
+          "prefix": "flatfs.datastore",
+          "child": {
+            "type": "flatfs",
+            "path": "blocks",
+            "sync": true,
+            "shardFunc": "/repo/flatfs/shard/v1/next-to-last/2"
+          }
+        },
+        {
+          "mountpoint": "/",
+          "type": "measure",
+          "prefix": "leveldb.datastore",
+          "child": {
+            "type": "levelds",
+            "path": "datastore",
+            "compression": "none"
+          }
+        }
+      ]
+    }
+  },
+  "Keychain": {
+    "dek": {
+      "keyLength": 64,
+      "iterationCount": 10000,
+      "salt": "m9tc2kAjgjMohpVf4lrxOzvb",
+      "hash": "sha2-512"
+    }
+  }
+}
