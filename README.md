@@ -71,4 +71,4 @@ Examples:
 /pnc start --help
 ```
 
-`/pnc` is an alias for `/p2p`; `/pnc start <arguments>` remains available for direct argument forwarding. `/p2p shell` starts `p2p-nc -i --json <target> <logical-port>` and automatically connects ordinary Telegram text messages to the remote PTY stdin. Use `/p2p send <text>` for explicit input, `/p2p ctrl-c` to interrupt, `/p2p detach` to stop forwarding chat text, and `/p2p stop <session-id>` to end the process. `/p2p use <session-id>` can select an earlier interactive session.
+`/pnc` is an alias for `/p2p`; `/pnc start <arguments>` remains available for direct argument forwarding. `/p2p shell` starts `p2p-nc -i --json <target> <logical-port>` inside a local pseudo-terminal (provided by `node-pty`, not a pipe) and connects ordinary Telegram text messages to the remote PTY stdin. Use `/p2p send <text>` for explicit input, `/p2p ctrl-c` to send Ctrl-C, `/p2p detach` to stop forwarding chat text, and `/p2p stop <session-id>` to end the process. `/p2p use <session-id>` can select an earlier interactive session.
