@@ -5,11 +5,11 @@ You are continuing development of the **tg-cc-bot** repository.
 Author: Alex Nevpryaga (@santaklouse)  
 Related project: https://github.com/santaklouse/go-p2p-netcat
 
-## Current top priority
+## Current status and priority
 
-1. **Completely remove `nassh-relay.js` and everything related to it**
-2. **Update / remove the entire outdated stack** (Babel 6, ipfs@0.62, old libp2p-*, Node 14)
-3. **Integrate [go-p2p-netcat](https://github.com/santaklouse/go-p2p-netcat)** as the replacement for the old relay
+Phase 0 is complete: the legacy relay and embedded IPFS/libp2p stack are removed, the project targets modern Node.js, and the bot controls the external `p2p-nc` binary. Continue with Phase 1 in `ROADMAP.md`; keep IPFS disabled until its external API integration is implemented and documented.
+
+The current focus is a reliable, usable Telegram P2P console and keeping the README and roadmap aligned with actual behavior.
 
 Everything else is secondary.
 

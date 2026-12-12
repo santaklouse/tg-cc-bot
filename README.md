@@ -2,13 +2,13 @@
 
 Telegram bot for controlling P2P tunnels through [go-p2p-netcat](https://github.com/santaklouse/go-p2p-netcat).
 
-> **Status:** Phase 0 modernization. The old IPFS/libp2p stack and `nassh-relay` are being removed.
+> **Status:** Phase 0 is complete; Phase 1 is in progress. The old IPFS/libp2p stack and `nassh-relay` have been removed.
 
 ## Goal
 
 The bot controls the external `p2p-nc`/`pnc` process and does not implement P2P networking itself.
 
-## Current state (legacy)
+## Current state
 
 - Node.js 20+ and native ESM
 - Telegram user whitelist
@@ -17,11 +17,12 @@ The bot controls the external `p2p-nc`/`pnc` process and does not implement P2P 
 - Graceful shutdown
 - Structured JSON logging
 - The legacy IPFS API is temporarily disabled
+- Interactive PTY output is stripped of terminal control sequences before being sent to Telegram
 
 ## Target state
 
 - Stable external-IPFS or modern-IPFS integration
-- Full [go-p2p-netcat](https://github.com/santaklouse/go-p2p-netcat) command management
+- Expanded [go-p2p-netcat](https://github.com/santaklouse/go-p2p-netcat) command management
 
 ## Quick start
 
@@ -71,4 +72,4 @@ Examples:
 /pnc start --help
 ```
 
-`/pnc` is an alias for `/p2p`; `/pnc start <arguments>` remains available for direct argument forwarding. `/p2p shell` starts `p2p-nc -i --json <target> <logical-port>` inside a local pseudo-terminal (provided by `node-pty`, not a pipe) and connects ordinary Telegram text messages to the remote PTY stdin. `/p2p connect ... -i` also allocates a PTY. On macOS, the bot restores the executable bit on `node-pty`'s `spawn-helper` before starting an interactive session. Use `/p2p send <text>` for explicit input, `/p2p ctrl-c` to send Ctrl-C, `/p2p detach` to stop forwarding chat text, and `/p2p stop <session-id>` to end the process. `/p2p use <session-id>` can select an earlier interactive session.
+`/pnc` is an alias for `/p2p`; `/pnc start <arguments>` remains available for direct argument forwarding. `/p2p shell` starts `p2p-nc -i --json <target> <logical-port>` inside a local pseudo-terminal (provided by `node-pty`, not a pipe) and connects ordinary Telegram text messages to the remote PTY stdin. PTY control sequences (colors, terminal titles, and shell-integration metadata) are removed before output is sent to Telegram. `/p2p connect ... -i` also allocates a PTY. On macOS, the bot restores the executable bit on `node-pty`'s `spawn-helper` before starting an interactive session. Use `/p2p send <text>` for explicit input, `/p2p ctrl-c` to send Ctrl-C, `/p2p detach` to stop forwarding chat text, and `/p2p stop <session-id>` to end the process. `/p2p use <session-id>` can select an earlier interactive session.
