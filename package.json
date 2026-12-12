@@ -1,16 +1,13 @@
 {
   "name": "tg-cc-bot",
   "version": "1.0.0",
-  "description": "",
+  "description": "Telegram bot for controlling p2p-nc tunnels",
   "main": "./src/index.js",
+  "type": "module",
   "scripts": {
-    "build": "npm run clean && npm run build-babel",
-    "start": "node ./build/index.js",
-    "dev": "npm run build && npm start",
-    "clean": "rm -rf build && mkdir build",
-    "build-babel": "babel -d ./build ./src -s",
-    "test": "exit 0",
-    "postinstall": "npm run build"
+    "start": "node ./src/index.js",
+    "dev": "node --watch ./src/index.js",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
@@ -18,45 +15,10 @@
   },
   "author": "Alex Nevpryaga <alexnevpryaga@gmail.com>",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/santaklouse/tg-cc-bot/issues"
-  },
-  "homepage": "https://github.com/santaklouse/tg-cc-bot#readme",
   "dependencies": {
-    "@roamhq/wrtc": "^0.10.0",
-    "assert": "^2.0.0",
-    "babel-preset-env": "^0.0.4",
-    "dotenv": "^6.2.0",
-    "ipfs": "^0.62.3",
-    "libp2p": "^3.5.6",
-    "libp2p-bootstrap": "^0.12.3",
-    "libp2p-kad-dht": "^0.28.6",
-    "libp2p-mdns": "^0.15.0",
-    "libp2p-mplex": "^0.8.5",
-    "libp2p-secio": "^0.9.0",
-    "libp2p-spdy": "^0.13.1",
-    "libp2p-tcp": "^0.14.1",
-    "libp2p-webrtc-star": "^0.25.0",
-    "libp2p-websocket-star": "^0.10.1",
-    "multiaddr": "^10.0.1",
-    "node-telegram-bot-api": "^2.5.0",
-    "node-uuid": "^1.4.8",
-    "peer-id": "^0.10.4",
-    "peer-info": "^0.17.5",
-    "proxysocket": "^1.2.0",
-    "pull-stream": "^3.6.9",
-    "shell-escape": "^0.2.0",
-    "socksv5": "^0.0.4",
-    "websocket": "^1.0.28"
-  },
-  "overrides": {
-    "wrtc": "npm:@roamhq/wrtc@^0.10.0"
-  },
-  "devDependencies": {
-    "babel-cli": "^6.26.0",
-    "babel-plugin-transform-runtime": "^6.23.0"
+    "dotenv": "^18.0.10"
   },
   "engines": {
-    "node": "14.x"
+    "node": ">=20"
   }
 }
