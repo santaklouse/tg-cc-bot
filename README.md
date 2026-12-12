@@ -42,12 +42,23 @@ Set `PNC_BIN` to `p2p-nc` or `pnc`. The binary must be installed and available i
 
 ```text
 /help
-/pnc status
-/pnc list
-/pnc start <arguments>
-/pnc connect <arguments>
-/pnc listen <arguments>
-/pnc stop <session-id>
+/p2p status
+/p2p id
+/p2p list
+/p2p output <session-id>
+/p2p listen <logical-port> [p2p-nc options]
+/p2p connect <PeerId|/multiaddr> <logical-port> [p2p-nc options]
+/p2p token <logical-port> [p2p-nc options]
+/p2p stop <session-id>
 ```
 
-The arguments after `start`, `connect`, or `listen` are passed directly to the configured `p2p-nc`/`pnc` binary. Session IDs are created by the bot and used only for stopping sessions.
+Examples:
+
+```text
+/p2p listen 8080
+/p2p connect 12D3KooW... 8080
+/p2p id
+/p2p token 8080
+```
+
+`/pnc` is an alias for `/p2p`. Listeners are started as `p2p-nc -l -k --json <logical-port>`, and clients as `p2p-nc --json <target> <logical-port>`. Remaining arguments are passed directly to `p2p-nc`; stdout/stderr are captured and forwarded to Telegram and available through `/p2p output <session-id>`. Listener PeerId data is extracted from `--json` output and from `PeerId:` diagnostics.

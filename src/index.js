@@ -17,16 +17,20 @@ if (bot) {
     bot.onText(/^\/help(?:@\S+)?$/, (msg) => {
         if (!isAllowedUser(msg.from?.id)) return;
         bot.sendMessage(msg.chat.id, [
-            '/pnc status',
-            '/pnc list',
-            '/pnc start <arguments>',
-            '/pnc connect <arguments>',
-            '/pnc listen <arguments>',
-            '/pnc stop <session-id>'
+            '/p2p status',
+            '/p2p id',
+            '/p2p list',
+            '/p2p output <session-id>',
+            '/p2p listen <logical-port> [p2p-nc options]',
+            '/p2p connect <PeerId|/multiaddr> <logical-port> [p2p-nc options]',
+            '/p2p token <logical-port> [p2p-nc options]',
+            '/p2p stop <session-id>'
+            ,
+            'Aliases: /pnc commands are also supported.'
         ].join('\n'));
     });
 
-    bot.onText(/^\/pnc(?:@\S+)?(?: (.*))?$/, async (msg, match) => {
+    bot.onText(/^\/(?:pnc|p2p)(?:@\S+)?(?: (.*))?$/, async (msg, match) => {
         if (!isAllowedUser(msg.from?.id)) return;
         const chatId = msg.chat.id;
         const parts = (match[1] || '').trim().split(/\s+/).filter(Boolean);
@@ -40,16 +44,66 @@ if (bot) {
             bot.sendMessage(chatId, pnc.list() || 'No active sessions.');
             return;
         }
+        if (action === 'id' || action === 'peerid') {
+            bot.sendMessage(chatId, await pnc.peerId());
+            return;
+        }
+        if (action === 'output') {
+            bot.sendMessage(chatId, pnc.output(parts[0]));
+            return;
+        }
         if (action === 'stop') {
             bot.sendMessage(chatId, pnc.stop(parts[0]) || 'Session not found.');
             return;
         }
-        if (action === 'start' || action === 'connect' || action === 'listen') {
+        if (action === 'listen') {
             if (!parts.length) {
-                bot.sendMessage(chatId, `Usage: /pnc ${action} <arguments>`);
+                bot.sendMessage(chatId, 'Usage: /pnc listen <logical-port> [p2p-nc options]');
                 return;
             }
-            bot.sendMessage(chatId, pnc.start(parts));
+            const portNumber = Number(parts[0]);
+            if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) {
+                bot.sendMessage(chatId, 'Logical port must be an integer between 1 and 65535.');
+                return;
+            }
+            const args = ['-l', '-k', '--json', String(portNumber), ...parts.slice(1)];
+            const result = pnc.start(args, (session, stream, text) => {
+                bot.sendMessage(chatId, `[session ${session.id} ${stream}] ${text.trim()}`);
+            });
+            bot.sendMessage(chatId, result);
+            return;
+        }
+        if (action === 'connect') {
+            if (parts.length < 2) {
+                bot.sendMessage(chatId, 'Usage: /pnc connect <PeerId|/multiaddr> <logical-port> [p2p-nc options]');
+                return;
+            }
+            const portNumber = Number(parts[1]);
+            if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) {
+                bot.sendMessage(chatId, 'Logical port must be an integer between 1 and 65535.');
+                return;
+            }
+            const args = ['--json', parts[0], String(portNumber), ...parts.slice(2)];
+            const result = pnc.start(args, (session, stream, text) => {
+                bot.sendMessage(chatId, `[session ${session.id} ${stream}] ${text.trim()}`);
+            });
+            bot.sendMessage(chatId, result);
+            return;
+        }
+        if (action === 'token') {
+            if (!parts.length) {
+                bot.sendMessage(chatId, 'Usage: /pnc token <logical-port> [p2p-nc options]');
+                return;
+            }
+            const portNumber = Number(parts[0]);
+            if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) {
+                bot.sendMessage(chatId, 'Logical port must be an integer between 1 and 65535.');
+                return;
+            }
+            const result = await pnc.run(['token', String(portNumber), ...parts.slice(1)]);
+            if (result.error) bot.sendMessage(chatId, `p2p-nc unavailable: ${result.error}`);
+            else if (result.code !== 0) bot.sendMessage(chatId, result.stderr.trim() || `Exit code: ${result.code}`);
+            else bot.sendMessage(chatId, `Pairing token:\n${result.stdout.trim()}`);
             return;
         }
         bot.sendMessage(chatId, 'Unknown /pnc command. Use /help.');
