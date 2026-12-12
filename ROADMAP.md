@@ -10,7 +10,7 @@
 ### 0.2 Modernize the outdated stack
 - [x] Target Node.js 20 LTS / 22
 - [x] Remove Babel 6 if possible (prefer native ESM or modern tooling)
-- [ ] Keep or replace `node-telegram-bot-api` — clean it up either way
+- [x] Replace `node-telegram-bot-api` with a dependency-free native Telegram Bot API client
 - [x] Fully remove old `ipfs@0.62` and deprecated libp2p modules
 - [x] Decide: external IPFS daemon + HTTP API (temporarily disable the embedded IPFS node)
 
@@ -32,7 +32,7 @@
 ## Phase 1 — Minimum viable product
 
 - [ ] Stable `/ipfs *` commands on the new stack
-- [ ] Basic `/p2p *` commands for go-p2p-netcat
+- [x] Basic `/p2p *` commands for go-p2p-netcat
 - [ ] Working user whitelist
 - [ ] README matches reality
 - [ ] Docker support (optional but desirable)

@@ -35,7 +35,16 @@ class TelegramBot {
     }
 
     sendMessage(chatId, text) {
-        return this.api('sendMessage', { chat_id: chatId, text });
+        const chunks = [];
+        const value = String(text);
+        for (let offset = 0; offset < value.length; offset += 4000) {
+            chunks.push(value.slice(offset, offset + 4000));
+        }
+        if (!chunks.length) chunks.push('');
+        return chunks.reduce(
+            (promise, chunk) => promise.then(() => this.api('sendMessage', { chat_id: chatId, text: chunk })),
+            Promise.resolve()
+        );
     }
 
     setWebHook(url) {
