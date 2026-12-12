@@ -1,80 +1,109 @@
-require('dotenv').config();
+import 'dotenv/config';
+import { log } from './logger.js';
 
-var TelegramBot = require('node-telegram-bot-api');
+class TelegramBot {
+    constructor(token) {
+        this.token = token;
+        this.apiUrl = `https://api.telegram.org/bot${token}`;
+        this.handlers = new Map();
+        this.textHandlers = [];
+        this.polling = false;
+        this.offset = 0;
+        this.stopped = false;
 
-const isInDevMode = !!process.env.DEV_MODE;
+        this.getMe()
+            .then((me) => log.info('Telegram bot authenticated', { username: me.username }))
+            .catch((error) => log.error('Telegram authentication failed', { message: error.message }));
 
-const TOKEN = process.env.TELEGRAM_TOKEN;
+        if (process.env.DEV_MODE === '1') this.startPolling();
+        else if (process.env.APP_URL) this.setWebHook(`${process.env.APP_URL}/bot${token}`);
+    }
 
-let options = {
-    polling: isInDevMode,
-};
-options.webHook = isInDevMode ? undefined : {
-    // Port to which you should bind is assigned to $PORT variable
-    // See: https://devcenter.heroku.com/articles/dynos#local-environment-variables
-    port: process.env.PORT
-    // you do NOT need to set up certificates since Heroku provides
-    // the SSL certs already (https://<app-name>.herokuapp.com)
-    // Also no need to pass IP because on Heroku you need to bind to 0.0.0.0
-};
-let bot = new TelegramBot(TOKEN, options);
+    async api(method, params = {}) {
+        const response = await fetch(`${this.apiUrl}/${method}`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(params)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.description || `Telegram API ${method} failed`);
+        return result.result;
+    }
 
-bot.getMe().then((me) => {
-    // bot.sendMessage(msg.chat.id, `test pong response: <b>${me}</b>`, {parse_mode: 'HTML'});
-    console.log(me);
-});
+    getMe() {
+        return this.api('getMe');
+    }
 
-if (!isInDevMode) {
-    // Heroku routes from port :443 to $PORT
-    // Add URL of your app to env variable or enable Dyno Metadata
-    // to get this automatically
-    // See: https://devcenter.heroku.com/articles/dyno-metadata
-    const url = process.env.APP_URL || `https://${process.env.APP_NAME}.herokuapp.com:443`;
-    // This informs the Telegram servers of the new webhook.
-    // Note: we do not need to pass in the cert, as it already provided
-    bot.setWebHook(`${url}/bot${TOKEN}`);
-    bot.on('webhook_error', (error) => {
-        console.log(`Webhook Error: ${error.code}`);  // => 'EPARSE'
-    });
-} else {
-    bot.on('polling_error', (error) => {
-        console.log(`Polling errors: ${error.code}`);  // => 'EFATAL'
-        console.log(error)
-    });
-}
+    sendMessage(chatId, text) {
+        return this.api('sendMessage', { chat_id: chatId, text });
+    }
 
-var notes = [];
-bot.onText(/\/remind (.+) at (.+)/, function(msg, match) {
-    var userId = msg.from.id;
-    var text = match[1];
-    var time = match[2];
-    notes.push({
-        'uid': userId,
-        'time': time,
-        'text': text
-    });
-    bot.sendMessage(userId, 'Super! I\'ll definitely remind you if <b>wont dead</b> >=|', {parse_mode: 'HTML'});
-});
+    setWebHook(url) {
+        return this.api('setWebhook', { url })
+            .then(() => log.info('Telegram webhook configured', { url }))
+            .catch((error) => log.error('Telegram webhook configuration failed', { message: error.message }));
+    }
 
-bot.onText(/\/time/, function(msg, match) {
-    var userId = msg.from.id;
-    var curDate = `${new Date().getHours()}:${new Date().getMinutes()}`;
-    bot.sendMessage(userId, curDate, {parse_mode: 'HTML'});
-});
+    on(event, handler) {
+        const handlers = this.handlers.get(event) || [];
+        handlers.push(handler);
+        this.handlers.set(event, handlers);
+    }
 
-setInterval(function() {
-    for (let i = 0; i < notes.length; i++) {
-        let curDate = `${new Date().getHours()}:${new Date().getMinutes()}`;
-        if (notes[i]['time'] == curDate) {
-            bot.sendMessage(notes[i]['uid'], '<b>Reminder:</b> \"' + notes[i]['text'] + '\" now.');
-            notes.splice(i, 1);
+    onText(pattern, handler) {
+        this.textHandlers.push({ pattern, handler });
+    }
+
+    emit(event, payload) {
+        for (const handler of this.handlers.get(event) || []) handler(payload);
+    }
+
+    handleUpdate(update) {
+        const msg = update.message;
+        if (!msg) return;
+        this.emit('message', msg);
+        for (const { pattern, handler } of this.textHandlers) {
+            if (typeof msg.text !== 'string') continue;
+            const match = msg.text.match(pattern);
+            if (match) Promise.resolve(handler(msg, match)).catch((error) => {
+                log.error('Telegram handler failed', { message: error.message });
+            });
         }
     }
-}, 1000);
 
-// Just to ping!
-bot.on('message', function (msg) {
-    bot.sendMessage(msg.chat.id, `test pong response: <b>${msg.text}</b>`, {parse_mode: 'HTML'});
-});
+    async startPolling() {
+        if (this.polling) return;
+        this.polling = true;
+        this.stopped = false;
+        while (!this.stopped) {
+            try {
+                const updates = await this.api('getUpdates', {
+                    offset: this.offset,
+                    timeout: 20,
+                    allowed_updates: ['message']
+                });
+                for (const update of updates) {
+                    this.offset = update.update_id + 1;
+                    this.handleUpdate(update);
+                }
+            } catch (error) {
+                log.error('Telegram polling error', { message: error.message });
+                await new Promise((resolve) => setTimeout(resolve, 2000));
+            }
+        }
+    }
 
-export default bot;
+    isPolling() {
+        return this.polling;
+    }
+
+    async stopPolling() {
+        this.stopped = true;
+        this.polling = false;
+    }
+}
+
+const token = process.env.TELEGRAM_TOKEN;
+if (!token) log.warn('TELEGRAM_TOKEN is not configured; bot polling/webhook is disabled');
+
+export default token ? new TelegramBot(token) : null;

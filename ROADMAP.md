@@ -3,31 +3,31 @@
 ## Phase 0 — Cleanup & Foundations (current priority)
 
 ### 0.1 Remove legacy
-- [ ] **Delete `src/nassh-relay.js` completely**
-- [ ] Remove any mentions of nassh-relay from `Procfile`, `package.json`, and README
-- [ ] Remove unused dependencies that only existed for the relay
+- [x] **Delete `src/nassh-relay.js` completely**
+- [x] Remove any mentions of nassh-relay from `Procfile`, `package.json`, and README
+- [x] Remove unused dependencies that only existed for the relay
 
 ### 0.2 Modernize the outdated stack
-- [ ] Target Node.js 20 LTS / 22
-- [ ] Remove Babel 6 if possible (prefer native ESM or modern tooling)
+- [x] Target Node.js 20 LTS / 22
+- [x] Remove Babel 6 if possible (prefer native ESM or modern tooling)
 - [ ] Keep or replace `node-telegram-bot-api` — clean it up either way
-- [ ] Fully remove old `ipfs@0.62` and deprecated libp2p modules
-- [ ] Decide: Helia + modern libp2p **or** external IPFS daemon + HTTP API
+- [x] Fully remove old `ipfs@0.62` and deprecated libp2p modules
+- [x] Decide: external IPFS daemon + HTTP API (temporarily disable the embedded IPFS node)
 
 ### 0.3 Security & basic hygiene
-- [ ] Add `ALLOWED_USER_IDS` whitelist
-- [ ] Remove global echo of all messages
-- [ ] Implement graceful shutdown
-- [ ] Add proper logging
+- [x] Add `ALLOWED_USER_IDS` whitelist
+- [x] Remove global echo of all messages
+- [x] Implement graceful shutdown
+- [x] Add proper logging
 
 ### 0.4 Integrate go-p2p-netcat
-- [ ] Call the external `p2p-nc` / `pnc` binary
+- [x] Call the external `p2p-nc` / `pnc` binary
 - [ ] Add bot commands to manage tunnels:
-  - start listener
-  - connect to a PeerId
-  - show active sessions
-  - stop sessions
-- [ ] Document how the bot interacts with `go-p2p-netcat`
+  - [x] start listener
+  - [x] connect to a PeerId
+  - [x] show active sessions
+  - [x] stop sessions
+- [x] Document how the bot interacts with `go-p2p-netcat`
 
 ## Phase 1 — Minimum viable product
 
