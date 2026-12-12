@@ -24,13 +24,10 @@ if (bot) {
             '/p2p listen <logical-port> [p2p-nc options]',
             '/p2p connect <PeerId|/multiaddr> <logical-port> [p2p-nc options]',
             '/p2p token <logical-port> [p2p-nc options]',
-            '/p2p stop <session-id>'
-            ,
+            '/p2p stop <session-id>',
+            '/pnc start <arguments>',
             'Aliases: /pnc commands are also supported.'
         ].join('\n'));
-    });
-
-    bot.onText(/^\/(?:pnc|p2p)(?:@\S+)?(?: (.*))?$/, async (msg, match) => {
         if (!isAllowedUser(msg.from?.id)) return;
         const chatId = msg.chat.id;
         const parts = (match[1] || '').trim().split(/\s+/).filter(Boolean);
@@ -104,6 +101,16 @@ if (bot) {
             if (result.error) bot.sendMessage(chatId, `p2p-nc unavailable: ${result.error}`);
             else if (result.code !== 0) bot.sendMessage(chatId, result.stderr.trim() || `Exit code: ${result.code}`);
             else bot.sendMessage(chatId, `Pairing token:\n${result.stdout.trim()}`);
+            return;
+        }
+        if (action === 'start') {
+            if (!parts.length) {
+                bot.sendMessage(chatId, 'Usage: /pnc start <arguments>');
+                return;
+            }
+            bot.sendMessage(chatId, pnc.start(parts));
+            return;
+        }
             return;
         }
         bot.sendMessage(chatId, 'Unknown /pnc command. Use /help.');

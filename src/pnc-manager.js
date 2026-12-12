@@ -53,14 +53,12 @@ export class PncManager {
             });
             child.once('exit', (code) => resolve({ code, stdout, stderr, error: null }));
         });
+        });
     }
 
     statusSync() {
         const activeSessions = [...this.sessions.values()].filter((session) => session.child.exitCode === null).length;
         return { binary: this.binary, sessions: activeSessions };
-    }
-
-    start(args, onOutput) {
         let child;
         try {
             child = spawn(this.binary, args, { stdio: ['ignore', 'pipe', 'pipe'] });
