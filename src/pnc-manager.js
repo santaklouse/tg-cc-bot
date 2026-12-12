@@ -1,14 +1,45 @@
 import { spawn as spawnProcess } from 'node:child_process';
+import { chmodSync, existsSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import nodePty from 'node-pty';
+import { dirname, join, resolve } from 'node:path';
 import { log } from './logger.js';
 
 const spawnPty = nodePty.spawn;
+const require = createRequire(import.meta.url);
+
+export function hasInteractiveFlag(args) {
+    return args.some((arg) => arg === '--interactive' || (/^-[^-]+$/.test(arg) && arg.slice(1).includes('i')));
+}
+
+export function makeSpawnHelperExecutable(helperPath) {
+    const mode = statSync(helperPath).mode;
+    if ((mode & 0o111) !== 0o111) chmodSync(helperPath, mode | 0o111);
+}
+
+function getSpawnHelperPath() {
+    const packageDirectory = dirname(require.resolve('node-pty'));
+    const candidates = [
+        '../build/Release',
+        './build/Release',
+        '../build/Debug',
+        './build/Debug',
+        `../prebuilds/${process.platform}-${process.arch}`,
+        `./prebuilds/${process.platform}-${process.arch}`
+    ];
+    const nativeDirectory = candidates
+        .map((candidate) => resolve(packageDirectory, candidate))
+        .find((candidate) => existsSync(join(candidate, 'pty.node')));
+    if (!nativeDirectory) throw new Error('node-pty native module was not found');
+    return join(nativeDirectory, 'spawn-helper');
+}
 
 export class PncManager {
     constructor(binary = 'p2p-nc') {
         this.binary = binary;
         this.sessions = new Map();
         this.nextId = 1;
+        this.lastStartError = null;
     }
 
     async run(args) {
@@ -65,6 +96,7 @@ export class PncManager {
     }
 
     start(args, options = {}) {
+        this.lastStartError = null;
         const id = String(this.nextId++);
         const session = {
             id,
@@ -89,6 +121,9 @@ export class PncManager {
 
         try {
             if (session.interactive) {
+                if (process.platform === 'darwin') {
+                    makeSpawnHelperExecutable(getSpawnHelperPath());
+                }
                 session.pty = spawnPty(this.binary, args, {
                     name: process.env.TERM || 'xterm-256color',
                     cols: 80,
@@ -122,7 +157,10 @@ export class PncManager {
                 });
             }
         } catch (error) {
-            log.error('Failed to start p2p-nc session', { sessionId: id, error: error.message });
+            this.lastStartError = error.message === 'posix_spawnp failed.'
+                ? `${error.message} Check the node-pty spawn-helper executable permissions.`
+                : error.message;
+            log.error('Failed to start p2p-nc session', { sessionId: id, error: this.lastStartError });
             return null;
         }
 
