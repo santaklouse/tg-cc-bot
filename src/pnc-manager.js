@@ -1,5 +1,8 @@
-import { spawn } from 'node:child_process';
+import { spawn as spawnProcess } from 'node:child_process';
+import nodePty from 'node-pty';
 import { log } from './logger.js';
+
+const spawnPty = nodePty.spawn;
 
 export class PncManager {
     constructor(binary = 'p2p-nc') {
@@ -12,7 +15,7 @@ export class PncManager {
         return new Promise((resolve) => {
             let child;
             try {
-                child = spawn(this.binary, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+                child = spawnProcess(this.binary, args, { stdio: ['ignore', 'pipe', 'pipe'] });
             } catch (error) {
                 resolve({ code: null, stdout: '', stderr: '', error: error.message });
                 return;
@@ -38,8 +41,7 @@ export class PncManager {
         const version = await this.run(['--version']);
         if (version.error) return `p2p-nc unavailable: ${version.error}`;
         const peerId = await this.run(['id']);
-        const activeSessions = [...this.sessions.values()]
-            .filter((session) => session.child.exitCode === null).length;
+        const activeSessions = [...this.sessions.values()].filter((session) => this.isRunning(session.id)).length;
         const lines = [
             `Binary: ${this.binary}`,
             `Version: ${version.stdout.trim() || version.stderr.trim() || `exit ${version.code}`}`
@@ -58,52 +60,89 @@ export class PncManager {
     }
 
     statusSync() {
-        const activeSessions = [...this.sessions.values()]
-            .filter((session) => session.child.exitCode === null).length;
+        const activeSessions = [...this.sessions.values()].filter((session) => this.isRunning(session.id)).length;
         return { binary: this.binary, sessions: activeSessions };
     }
 
     start(args, options = {}) {
-        let child;
-        try {
-            child = spawn(this.binary, args, {
-                stdio: [options.interactive ? 'pipe' : 'ignore', 'pipe', 'pipe']
-            });
-        } catch (error) {
-            return null;
-        }
-
         const id = String(this.nextId++);
         const session = {
             id,
             args,
-            child,
+            process: null,
+            pty: null,
+            pid: null,
+            exitCode: null,
+            signal: null,
             interactive: Boolean(options.interactive),
             chatId: options.chatId,
             output: [],
             startedAt: new Date(),
             peerId: null
         };
-        this.sessions.set(id, session);
 
-        const appendOutput = (stream, chunk) => {
-            const text = chunk.toString();
+        const appendOutput = (stream, text) => {
             session.output.push(`[${stream}] ${text}`);
             this.extractPeerId(session, text);
             if (options.onOutput) options.onOutput(session, stream, text);
         };
 
-        child.stdout.on('data', (chunk) => appendOutput('stdout', chunk));
-        child.stderr.on('data', (chunk) => appendOutput('stderr', chunk));
-        child.once('error', (error) => {
-            log.error('p2p-nc process error', { sessionId: id, error: error.message });
-            if (options.onExit) options.onExit(session, null, error.message);
-        });
-        child.once('exit', (code, signal) => {
-            log.info('p2p-nc process exited', { sessionId: id, code, signal });
-            if (options.onExit) options.onExit(session, code, signal);
-        });
+        try {
+            if (session.interactive) {
+                session.pty = spawnPty(this.binary, args, {
+                    name: process.env.TERM || 'xterm-256color',
+                    cols: 80,
+                    rows: 24,
+                    cwd: process.cwd(),
+                    env: process.env
+                });
+                session.pid = session.pty.pid;
+                session.pty.onData((text) => appendOutput('pty', text));
+                session.pty.onExit(({ exitCode, signal }) => {
+                    session.exitCode = exitCode;
+                    session.signal = signal || null;
+                    this.onExit(session, options);
+                });
+            } else {
+                session.process = spawnProcess(this.binary, args, {
+                    stdio: ['ignore', 'pipe', 'pipe']
+                });
+                session.pid = session.process.pid;
+                session.process.stdout.on('data', (chunk) => appendOutput('stdout', chunk.toString()));
+                session.process.stderr.on('data', (chunk) => appendOutput('stderr', chunk.toString()));
+                session.process.once('error', (error) => {
+                    session.exitCode = 1;
+                    log.error('p2p-nc process error', { sessionId: id, error: error.message });
+                    this.onExit(session, options, error.message);
+                });
+                session.process.once('exit', (code, signal) => {
+                    session.exitCode = code;
+                    session.signal = signal;
+                    this.onExit(session, options);
+                });
+            }
+        } catch (error) {
+            log.error('Failed to start p2p-nc session', { sessionId: id, error: error.message });
+            return null;
+        }
+
+        this.sessions.set(id, session);
         return session;
+    }
+
+    onExit(session, options, error) {
+        log.info('p2p-nc process exited', {
+            sessionId: session.id,
+            code: session.exitCode,
+            signal: session.signal,
+            ...(error ? { error } : {})
+        });
+        if (options.onExit) options.onExit(session, session.exitCode, session.signal, error);
+    }
+
+    isRunning(sessionId) {
+        const session = this.sessions.get(String(sessionId));
+        return Boolean(session && session.exitCode === null);
     }
 
     extractPeerId(session, text) {
@@ -117,18 +156,25 @@ export class PncManager {
         const session = this.sessions.get(String(sessionId));
         if (!session) return 'Session not found.';
         if (!session.interactive) return `Session ${sessionId} is not interactive.`;
-        if (session.child.exitCode !== null || session.child.stdin.destroyed) {
-            return `Session ${sessionId} is already exited.`;
+        if (!this.isRunning(sessionId)) return `Session ${sessionId} is already exited.`;
+        if (session.pty) {
+            session.pty.write(`${text}\r`);
+        } else {
+            session.process.stdin.write(`${text}\n`);
         }
-        const accepted = session.child.stdin.write(`${text}\n`);
-        return accepted ? null : 'Input queued.';
+        return null;
     }
 
     signal(sessionId, signal) {
         const session = this.sessions.get(String(sessionId));
         if (!session) return 'Session not found.';
-        if (session.child.exitCode !== null) return `Session ${sessionId} is already exited.`;
-        session.child.kill(signal);
+        if (!this.isRunning(sessionId)) return `Session ${sessionId} is already exited.`;
+        if (session.pty && signal === 'SIGINT') {
+            session.pty.write('\x03');
+            return `Sent Ctrl-C to p2p-nc session ${sessionId}.`;
+        }
+        if (session.pty) session.pty.kill(signal);
+        else session.process.kill(signal);
         return `Sent ${signal} to p2p-nc session ${sessionId}.`;
     }
 
@@ -141,24 +187,27 @@ export class PncManager {
     stop(sessionId) {
         const session = this.sessions.get(String(sessionId));
         if (!session) return 'Session not found.';
-        if (session.child.exitCode !== null) return `Session ${sessionId} is already exited.`;
-        session.child.kill('SIGTERM');
+        if (!this.isRunning(sessionId)) return `Session ${sessionId} is already exited.`;
+        if (session.pty) session.pty.kill('SIGTERM');
+        else session.process.kill('SIGTERM');
         return `Stopped p2p-nc session ${sessionId}.`;
     }
 
     stopAll() {
         for (const session of this.sessions.values()) {
-            if (session.child.exitCode === null) session.child.kill('SIGTERM');
+            if (!this.isRunning(session.id)) continue;
+            if (session.pty) session.pty.kill('SIGTERM');
+            else session.process.kill('SIGTERM');
         }
     }
 
     list() {
         if (!this.sessions.size) return '';
         return [...this.sessions.values()].map((session) => {
-            const state = session.child.exitCode === null ? 'running' : 'exited';
+            const state = this.isRunning(session.id) ? 'running' : 'exited';
             const mode = session.interactive ? 'interactive' : 'process';
             const peerId = session.peerId ? `, PeerId ${session.peerId}` : '';
-            return `${session.id}: ${state}, ${mode}, PID ${session.child.pid ?? 'unknown'}${peerId}, ${session.args.join(' ')}`;
+            return `${session.id}: ${state}, ${mode}, PID ${session.pid ?? 'unknown'}${peerId}, ${session.args.join(' ')}`;
         }).join('\n');
     }
 }

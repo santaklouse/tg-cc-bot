@@ -16,7 +16,8 @@
   "author": "Alex Nevpryaga <alexnevpryaga@gmail.com>",
   "license": "ISC",
   "dependencies": {
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "node-pty": "^1.1.0"
   },
   "engines": {
     "node": ">=20"

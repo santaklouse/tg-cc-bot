@@ -83,7 +83,7 @@ if (bot) {
                 bot.sendMessage(chatId, 'Interactive session not found.');
                 return;
             }
-            if (session.child.exitCode !== null) {
+            if (!pnc.isRunning(sessionId)) {
                 bot.sendMessage(chatId, 'Interactive session has exited.');
                 return;
             }
@@ -144,7 +144,7 @@ if (bot) {
                     bot.sendMessage(chatId, `[session ${item.id}] exited${code !== null ? ` with code ${code}` : ''}${signal ? ` (${signal})` : ''}.`);
                 }
             });
-            bot.sendMessage(chatId, session ? `Started p2p-nc session ${session.id} (PID ${session.child.pid ?? 'unknown'}).` : 'Failed to start p2p-nc.');
+            bot.sendMessage(chatId, session ? `Started p2p-nc session ${session.id} (PID ${session.pid ?? 'unknown'}).` : 'Failed to start p2p-nc.');
             return;
         }
         if (action === 'connect' || action === 'shell') {
@@ -175,9 +175,9 @@ if (bot) {
             }
             if (action === 'shell') {
                 interactiveByChat.set(chatId, session.id);
-                bot.sendMessage(chatId, `Interactive session ${session.id} started (PID ${session.child.pid ?? 'unknown'}). Plain messages now become console input.`);
+                bot.sendMessage(chatId, `Interactive session ${session.id} started (PID ${session.pid ?? 'unknown'}). Plain messages now become console input.`);
             } else {
-                bot.sendMessage(chatId, `Started p2p-nc session ${session.id} (PID ${session.child.pid ?? 'unknown'}).`);
+                bot.sendMessage(chatId, `Started p2p-nc session ${session.id} (PID ${session.pid ?? 'unknown'}).`);
             }
             return;
         }
@@ -209,7 +209,7 @@ if (bot) {
                     bot.sendMessage(chatId, `[session ${item.id}] exited${code !== null ? ` with code ${code}` : ''}${signal ? ` (${signal})` : ''}.`);
                 }
             });
-            bot.sendMessage(chatId, session ? `Started p2p-nc session ${session.id} (PID ${session.child.pid ?? 'unknown'}).` : 'Failed to start p2p-nc.');
+            bot.sendMessage(chatId, session ? `Started p2p-nc session ${session.id} (PID ${session.pid ?? 'unknown'}).` : 'Failed to start p2p-nc.');
             return;
         }
         bot.sendMessage(chatId, 'Unknown /p2p command. Use /help.');
