@@ -39,6 +39,19 @@ Node.js 20 or newer is required.
 
 Set `PNC_BIN` to `p2p-nc` or `pnc`. The binary must be installed and available in `PATH`.
 
+## Docker
+
+The Docker image includes Node.js and pinned `p2p-nc v0.7.0` for Linux amd64/arm64.
+
+```bash
+cp .env_example .env
+# Set TELEGRAM_TOKEN and ALLOWED_USER_IDS
+docker compose up --build -d
+curl -fsS http://localhost:3000/health
+```
+
+The `tg-cc-bot-p2p` named volume persists `/config`, including the `p2p-nc` identity. Docker Compose forwards the HTTP health port and sets `PNC_BIN=/usr/local/bin/p2p-nc`.
+
 When polling is enabled (`DEV_MODE=1`), a temporary network failure connecting to Telegram is retried automatically with a backoff of 2 seconds up to 1 minute. Such interruptions are logged as warnings with the underlying network cause; a `Telegram polling recovered` log confirms reconnection. If the warning repeats continuously, check that the runtime can reach `api.telegram.org` and inspect the logged cause code.
 
 ## Telegram commands
