@@ -35,7 +35,7 @@
 - [x] Basic `/p2p *` commands for go-p2p-netcat
 - [x] Working user whitelist
 - [x] README matches reality
-- [ ] Docker support (optional but desirable)
+- [x] Docker support (optional but desirable)
 
 ## Phase 2 — Usability
 

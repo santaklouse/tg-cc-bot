@@ -1,0 +1,17 @@
+services:
+  tg-cc-bot:
+    build:
+      context: .
+    env_file:
+      - .env
+    environment:
+      PNC_BIN: /usr/local/bin/p2p-nc
+      PORT: 3000
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - tg-cc-bot-p2p:/config
+    restart: unless-stopped
+
+volumes:
+  tg-cc-bot-p2p:
