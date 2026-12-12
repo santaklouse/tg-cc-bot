@@ -48,7 +48,12 @@ Set `PNC_BIN` to `p2p-nc` or `pnc`. The binary must be installed and available i
 /p2p output <session-id>
 /p2p listen <logical-port> [p2p-nc options]
 /p2p connect <PeerId|/multiaddr> <logical-port> [p2p-nc options]
+/p2p shell <PeerId|/multiaddr> <logical-port> [p2p-nc options]
 /p2p token <logical-port> [p2p-nc options]
+/p2p use <session-id>
+/p2p send <text>
+/p2p ctrl-c
+/p2p detach
 /p2p stop <session-id>
 /pnc start <arguments>
 ```
@@ -58,9 +63,10 @@ Examples:
 ```text
 /p2p listen 8080
 /p2p connect 12D3KooW... 8080
+/p2p shell 12D3KooW... 2222
 /p2p id
 /p2p token 8080
 /pnc start --help
 ```
 
-`/pnc` is an alias for `/p2p`; `/pnc start <arguments>` is retained for backward-compatible direct argument forwarding. Listeners are started as `p2p-nc -l -k --json <logical-port>`, and clients as `p2p-nc --json <target> <logical-port>`. Remaining arguments are passed directly to `p2p-nc`; stdout/stderr are captured and forwarded to Telegram and available through `/p2p output <session-id>`. Listener PeerId data is extracted from `--json` output and from `PeerId:` diagnostics.
+`/pnc` is an alias for `/p2p`; `/pnc start <arguments>` remains available for direct argument forwarding. `/p2p shell` starts `p2p-nc -i --json <target> <logical-port>` and automatically connects ordinary Telegram text messages to the remote PTY stdin. Use `/p2p send <text>` for explicit input, `/p2p ctrl-c` to interrupt, `/p2p detach` to stop forwarding chat text, and `/p2p stop <session-id>` to end the process. `/p2p use <session-id>` can select an earlier interactive session.
