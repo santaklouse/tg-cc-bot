@@ -1,6 +1,6 @@
 # Roadmap
 
-## Phase 0 — Cleanup & Foundations (current priority)
+## Phase 0 — Cleanup & Foundations (complete)
 
 ### 0.1 Remove legacy
 - [x] **Delete `src/nassh-relay.js` completely**
@@ -33,8 +33,8 @@
 
 - [ ] Stable `/ipfs *` commands on the new stack
 - [x] Basic `/p2p *` commands for go-p2p-netcat
-- [ ] Working user whitelist
-- [ ] README matches reality
+- [x] Working user whitelist
+- [x] README matches reality
 - [ ] Docker support (optional but desirable)
 
 ## Phase 2 — Usability
@@ -42,6 +42,7 @@
 - [ ] Persistent reminders
 - [x] Richer status for P2P sessions
 - [x] Telegram interactive PTY console through `/p2p shell`
+- [x] Strip terminal control sequences from interactive PTY output
 - [ ] Ability to pass files / CIDs through the bot
 - [ ] Single clear configuration approach
 

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import nodePty from 'node-pty';
 import { dirname, join, resolve } from 'node:path';
 import { log } from './logger.js';
+import { TerminalOutputFilter } from './terminal-output-filter.js';
 
 const spawnPty = nodePty.spawn;
 const require = createRequire(import.meta.url);
@@ -110,7 +111,8 @@ export class PncManager {
             chatId: options.chatId,
             output: [],
             startedAt: new Date(),
-            peerId: null
+            peerId: null,
+            terminalOutputFilter: options.interactive ? new TerminalOutputFilter() : null
         };
 
         const appendOutput = (stream, text) => {
@@ -132,7 +134,10 @@ export class PncManager {
                     env: process.env
                 });
                 session.pid = session.pty.pid;
-                session.pty.onData((text) => appendOutput('pty', text));
+                session.pty.onData((text) => {
+                    const filtered = session.terminalOutputFilter.write(text);
+                    if (filtered) appendOutput('pty', filtered);
+                });
                 session.pty.onExit(({ exitCode, signal }) => {
                     session.exitCode = exitCode;
                     session.signal = signal || null;
