@@ -1,7 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { chmodSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import process from 'node:process';
-import { PncManager } from '../src/pnc-manager.js';
+import { hasInteractiveFlag, makeSpawnHelperExecutable, PncManager } from '../src/pnc-manager.js';
+
+test('interactive CLI flags are detected in short and long forms', () => {
+    assert.equal(hasInteractiveFlag(['-i']), true);
+    assert.equal(hasInteractiveFlag(['-kvi']), true);
+    assert.equal(hasInteractiveFlag(['--interactive']), true);
+    assert.equal(hasInteractiveFlag(['-k', '--verbose']), false);
+});
+
+test('node-pty helper receives executable permissions when missing', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'p2p-pty-helper-'));
+    const helperPath = join(directory, 'spawn-helper');
+    try {
+        writeFileSync(helperPath, 'helper', { mode: 0o644 });
+        chmodSync(helperPath, 0o644);
+        makeSpawnHelperExecutable(helperPath);
+        assert.equal(statSync(helperPath).mode & 0o111, 0o111);
+    } finally {
+        rmSync(directory, { recursive: true, force: true });
+    }
+});
 
 test('PncManager captures peer ID output and retains session output', async () => {
     const manager = new PncManager(process.execPath);

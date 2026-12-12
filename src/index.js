@@ -3,7 +3,7 @@ import http from 'node:http';
 import bot from './tg-bot.js';
 import { log } from './logger.js';
 import { isAllowedUser } from './config.js';
-import { PncManager } from './pnc-manager.js';
+import { hasInteractiveFlag, PncManager } from './pnc-manager.js';
 
 const pnc = new PncManager(process.env.PNC_BIN || 'p2p-nc');
 const port = Number(process.env.PORT || 3000);
@@ -157,11 +157,17 @@ if (bot) {
                 bot.sendMessage(chatId, 'Logical port must be an integer between 1 and 65535.');
                 return;
             }
-            const args = action === 'shell'
-                ? ['-i', '--json', parts[0], String(portNumber), ...parts.slice(2)]
-                : ['--json', parts[0], String(portNumber), ...parts.slice(2)];
+            const options = parts.slice(2);
+            const interactive = action === 'shell' || hasInteractiveFlag(options);
+            const args = [
+                ...(action === 'shell' && !hasInteractiveFlag(options) ? ['-i'] : []),
+                '--json',
+                parts[0],
+                String(portNumber),
+                ...options
+            ];
             const session = pnc.start(args, {
-                interactive: action === 'shell',
+                interactive,
                 chatId,
                 onOutput: (item, stream, text) => sendOutput(chatId, item, stream, text),
                 onExit: (item, code, signal) => {
@@ -170,10 +176,10 @@ if (bot) {
                 }
             });
             if (!session) {
-                bot.sendMessage(chatId, 'Failed to start p2p-nc.');
+                bot.sendMessage(chatId, `Failed to start p2p-nc: ${pnc.lastStartError || 'unknown error'}`);
                 return;
             }
-            if (action === 'shell') {
+            if (interactive) {
                 interactiveByChat.set(chatId, session.id);
                 bot.sendMessage(chatId, `Interactive session ${session.id} started (PID ${session.pid ?? 'unknown'}). Plain messages now become console input.`);
             } else {
