@@ -40,7 +40,8 @@
 ## Phase 2 — Usability
 
 - [ ] Persistent reminders
-- [ ] Richer status for IPFS and P2P sessions
+- [x] Richer status for P2P sessions
+- [x] Telegram interactive PTY console through `/p2p shell`
 - [ ] Ability to pass files / CIDs through the bot
 - [ ] Single clear configuration approach
 
