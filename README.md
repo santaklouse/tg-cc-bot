@@ -38,6 +38,8 @@ Node.js 20 or newer is required.
 
 Set `PNC_BIN` to `p2p-nc` or `pnc`. The binary must be installed and available in `PATH`.
 
+When polling is enabled (`DEV_MODE=1`), a temporary network failure connecting to Telegram is retried automatically with a backoff of 2 seconds up to 1 minute. Such interruptions are logged as warnings with the underlying network cause; a `Telegram polling recovered` log confirms reconnection. If the warning repeats continuously, check that the runtime can reach `api.telegram.org` and inspect the logged cause code.
+
 ## Telegram commands
 
 ```text

@@ -1,26 +1,70 @@
 import 'dotenv/config';
 import { log } from './logger.js';
 
-class TelegramBot {
-    constructor(token) {
+const NETWORK_ERROR_CODES = new Set([
+    'ECONNRESET',
+    'ECONNREFUSED',
+    'EHOSTUNREACH',
+    'ENETUNREACH',
+    'ENOTFOUND',
+    'EAI_AGAIN',
+    'ETIMEDOUT',
+    'UND_ERR_CONNECT_TIMEOUT',
+    'UND_ERR_SOCKET'
+]);
+
+export function isTransientNetworkError(error) {
+    for (let current = error; current; current = current.cause) {
+        if (NETWORK_ERROR_CODES.has(current.code)) return true;
+    }
+    return error instanceof TypeError && /fetch failed|network/i.test(error.message);
+}
+
+export function getTelegramErrorDetails(error) {
+    const details = { name: error?.name, message: error?.message || String(error) };
+    if (error?.cause) {
+        details.cause = {
+            name: error.cause.name,
+            code: error.cause.code,
+            message: error.cause.message
+        };
+    }
+    return details;
+}
+
+export function pollingRetryDelay(failures) {
+    return Math.min(2000 * (2 ** Math.max(0, failures - 1)), 60000);
+}
+
+export class TelegramBot {
+    constructor(token, {
+        fetchImpl = globalThis.fetch,
+        autoAuthenticate = true,
+        autoStart = process.env.DEV_MODE === '1',
+        sleep = (delay) => new Promise((resolve) => setTimeout(resolve, delay))
+    } = {}) {
         this.token = token;
         this.apiUrl = `https://api.telegram.org/bot${token}`;
+        this.fetch = fetchImpl;
+        this.sleep = sleep;
         this.handlers = new Map();
         this.textHandlers = [];
         this.polling = false;
         this.offset = 0;
         this.stopped = false;
 
-        this.getMe()
-            .then((me) => log.info('Telegram bot authenticated', { username: me.username }))
-            .catch((error) => log.error('Telegram authentication failed', { message: error.message }));
+        if (autoAuthenticate) {
+            this.getMe()
+                .then((me) => log.info('Telegram bot authenticated', { username: me.username }))
+                .catch((error) => log.error('Telegram authentication failed', getTelegramErrorDetails(error)));
+        }
 
-        if (process.env.DEV_MODE === '1') this.startPolling();
+        if (autoStart) this.startPolling();
         else if (process.env.APP_URL) this.setWebHook(`${process.env.APP_URL}/bot${token}`);
     }
 
     async api(method, params = {}) {
-        const response = await fetch(`${this.apiUrl}/${method}`, {
+        const response = await this.fetch(`${this.apiUrl}/${method}`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(params)
@@ -84,6 +128,7 @@ class TelegramBot {
         if (this.polling) return;
         this.polling = true;
         this.stopped = false;
+        let failures = 0;
         while (!this.stopped) {
             try {
                 const updates = await this.api('getUpdates', {
@@ -91,13 +136,22 @@ class TelegramBot {
                     timeout: 20,
                     allowed_updates: ['message']
                 });
+                if (failures > 0) log.info('Telegram polling recovered');
+                failures = 0;
                 for (const update of updates) {
                     this.offset = update.update_id + 1;
                     this.handleUpdate(update);
                 }
             } catch (error) {
-                log.error('Telegram polling error', { message: error.message });
-                await new Promise((resolve) => setTimeout(resolve, 2000));
+                failures += 1;
+                const retryInMs = pollingRetryDelay(failures);
+                const details = { ...getTelegramErrorDetails(error), retryInMs, failures };
+                if (isTransientNetworkError(error)) {
+                    log.warn('Telegram polling temporarily unavailable; retrying', details);
+                } else {
+                    log.error('Telegram polling error; retrying', details);
+                }
+                await this.sleep(retryInMs);
             }
         }
     }
